@@ -93,33 +93,9 @@
     margin-left: 0;
   }
 }
-  /* ===== Teacher page: bright blue bar + equal buttons ===== */
-
-/* Bright blue navbar background */
+/* ===== Teacher page: bright blue bar + equal buttons ===== */
 .top-bar9 {
   background: linear-gradient(135deg, #1e88e5, #42a5f5) !important;
-}
-
-/* Long title wraps instead of being cut off */
-.top-bar9 .navbar-brand {
-  white-space: normal;
-  font-size: 1.1rem;
-  line-height: 1.25;
-  flex: 1;
-  min-width: 0;
-}
-
-/* 📱 Phone: stacked, same width */
-.top-bar9 #mainMenu > .d-flex {
-  flex-direction: column;
-  align-items: flex-start;
-  flex-wrap: nowrap;
-  gap: 10px !important;
-}
-
-.top-bar9 #mainMenu > .d-flex > .nav-btn,
-.top-bar9 #mainMenu > .d-flex > .dropdown {
-  width: 210px;
 }
 
 /* Buttons: deep blue so they stand out on the bright bar */
@@ -130,14 +106,12 @@
   color: #fff !important;
   border: 1px solid rgba(255, 255, 255, 0.6);
   border-radius: 14px;
-  font-size: 1.1rem;
   font-weight: 700;
   text-align: center;
-  padding: 12px 14px;
+  white-space: nowrap;
   box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
   transition: all 0.25s ease;
 }
-
 .top-bar9 #mainMenu .nav-btn:hover,
 .top-bar9 #mainMenu .nav-btn:focus,
 .top-bar9 #mainMenu .nav-btn.show {
@@ -146,17 +120,14 @@
   transform: translateY(-2px);
 }
 
-/* Attendance dropdown: same width as its button */
+/* Attendance dropdown */
 .top-bar9 #mainMenu .dropdown-menu {
   background: linear-gradient(160deg, #0b3d91, #1565c0) !important;
   border: 2px solid rgba(255, 255, 255, 0.6);
   border-radius: 14px;
   padding: 10px;
-  min-width: 0;
-  width: 100%;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
-
 .top-bar9 #mainMenu .dropdown-item {
   text-align: center;
   white-space: normal;
@@ -168,7 +139,6 @@
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.15);
 }
-
 .top-bar9 #mainMenu .dropdown-item:hover,
 .top-bar9 #mainMenu .dropdown-item:focus {
   background: #fff;
@@ -178,21 +148,83 @@
 
 /* 💻 Computer: one row, same width */
 @media (min-width: 992px) {
-  .top-bar9 #mainMenu > .d-flex {
-    flex-direction: row;
-    align-items: center;
-    gap: 12px !important;
-  }
+  .top-bar9 .navbar-brand { white-space: nowrap; }
 
+  .top-bar9 #mainMenu > .d-flex {
+    flex-wrap: nowrap;
+    gap: 12px !important;
+    margin-top: 0 !important;
+  }
   .top-bar9 #mainMenu > .d-flex > .nav-btn,
   .top-bar9 #mainMenu > .d-flex > .dropdown {
     width: 165px;
     flex: 0 0 165px;
   }
-
   .top-bar9 #mainMenu .nav-btn {
     font-size: 0.95rem;
     padding: 10px 8px;
+  }
+  .top-bar9 #mainMenu .dropdown-menu {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* 📱 Phone: title on top in one line, 4 equal buttons in one row below, no hamburger */
+@media (max-width: 991.98px) {
+  .top-bar9 .container {
+    flex-wrap: wrap;
+  }
+
+  .top-bar9 .navbar-brand {
+    flex: 0 0 100%;
+    margin: 0;
+    gap: 8px;
+    white-space: nowrap;
+    font-size: clamp(0.7rem, 3.4vw, 1.3rem);
+  }
+  .top-bar9 .navbar-brand img {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* hide hamburger, always show the menu */
+  .top-bar9 .navbar-toggler {
+    display: none;
+  }
+  .top-bar9 #mainMenu {
+    display: block !important;
+    flex: 0 0 100%;
+    height: auto !important;
+  }
+
+  .top-bar9 #mainMenu > .d-flex {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px !important;
+    margin-top: 8px !important;
+    width: 100%;
+  }
+  .top-bar9 #mainMenu > .d-flex > .nav-btn,
+  .top-bar9 #mainMenu > .d-flex > .dropdown {
+    width: 100%;
+  }
+
+  .top-bar9 #mainMenu .nav-btn {
+    font-size: clamp(0.68rem, 3.2vw, 0.9rem);
+    padding: 9px 2px;
+    border-radius: 10px;
+  }
+  .top-bar9 #mainMenu .dropdown-toggle::after {
+    margin-left: 0.2em;
+  }
+
+  /* dropdown wider than its small button, aligned to its right edge */
+  .top-bar9 #mainMenu .dropdown-menu {
+    width: 170px;
+    min-width: 170px;
+    left: auto;
+    right: 0;
   }
 }
 </style>
