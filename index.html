@@ -46,6 +46,53 @@
       border: 0;
     }
   }
+
+  /* ===== Modern bright-blue dropdown menus ===== */
+.grade-menu .dropdown-menu {
+  background: linear-gradient(160deg, #1e88e5, #42a5f5) !important;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 14px;
+  padding: 10px;
+  width: 100%;          /* same width as its button */
+  min-width: 0;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.grade-menu .dropdown-item {
+  display: block;
+  width: 100%;
+  text-align: center;
+  white-space: normal;      /* long names like "Awolia No.2(Nesr)-MSS" wrap */
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 10px 8px;
+  margin-bottom: 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  transition: all 0.2s ease;
+}
+
+.grade-menu .dropdown-item:last-child,
+.grade-menu li:last-child .dropdown-item {
+  margin-bottom: 0;
+}
+
+.grade-menu .dropdown-item:hover,
+.grade-menu .dropdown-item:focus {
+  background: #fff;
+  color: #0b3d91;
+  transform: translateX(0) scale(1.03);
+}
+
+/* 📱 Phone: open under the button, not beside it */
+@media (max-width: 991.98px) {
+  .grade-menu .dropdown-menu {
+    left: 0;
+    top: 100%;
+    margin-left: 0;
+  }
+}
 </style>
 </head>
 
