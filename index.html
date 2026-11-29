@@ -146,73 +146,69 @@
   transform: none;
 }
 
-/* 💻 Computer: one row, same width */
-@/* 💻 Computer: logo left (full height), title on top, buttons under title */
+/* 💻 Computer: logo left (full height), title on top, buttons under it */
 @media (min-width: 992px) {
   .top-bar9 > .container {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    column-gap: 18px;
-    row-gap: 8px;
-    align-items: center;
-    padding-top: 6px;
-    padding-bottom: 6px;
+    position: relative;
+    display: block;
+    padding: 10px 100px 10px 130px;   /* room for logo (left) and clock (right) */
+    min-height: 110px;
   }
 
-  /* brand's logo and text become separate grid items */
+  /* Logo: top-left, vertically centered over title + buttons */
   .top-bar9 .navbar-brand {
-    display: contents;
+    display: block;
+    margin: 0;
+    padding: 0;
     font-size: 1.7rem;
     white-space: nowrap;
   }
-
-  /* logo: top-left, spans title row + buttons row */
   .top-bar9 .navbar-brand img {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    width: 92px;
-    height: 92px;
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 95px;
+    height: 95px;
     margin: 0;
   }
 
-  /* buttons: second row, under the title */
+  /* Buttons: one row under the title */
   .top-bar9 #mainMenu {
-    grid-column: 2;
-    grid-row: 2;
-    display: flex !important;
-    justify-content: flex-start !important;
+    display: block !important;
+    margin-top: 8px;
   }
-
   .top-bar9 #mainMenu > .d-flex {
-    flex-direction: row;
-    flex-wrap: nowrap;
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start;
     gap: 12px !important;
     margin-top: 0 !important;
   }
-
   .top-bar9 #mainMenu > .d-flex > .nav-btn,
   .top-bar9 #mainMenu > .d-flex > .dropdown {
-    width: 165px;
-    flex: 0 0 165px;
+    width: 165px !important;
+    flex: 0 0 165px !important;
   }
-
   .top-bar9 #mainMenu .nav-btn {
+    width: 100% !important;
     font-size: 1rem;
     padding: 10px 8px;
   }
-
   .top-bar9 #mainMenu .dropdown-menu {
     width: 100%;
     min-width: 0;
   }
 
-  /* clock: right side, full height */
+  /* Clock: right side, vertically centered */
   .top-bar9 .clock-box {
-    grid-column: 3;
-    grid-row: 1 / span 2;
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
   }
 }
-
 /* 📱 Phone: title on top in one line, 4 equal buttons in one row below, no hamburger */
 @media (max-width: 991.98px) {
   .top-bar9 .container {
