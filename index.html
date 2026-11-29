@@ -147,26 +147,69 @@
 }
 
 /* 💻 Computer: one row, same width */
+@/* 💻 Computer: logo left (full height), title on top, buttons under title */
 @media (min-width: 992px) {
-  .top-bar9 .navbar-brand { white-space: nowrap; }
+  .top-bar9 > .container {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 18px;
+    row-gap: 8px;
+    align-items: center;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  /* brand's logo and text become separate grid items */
+  .top-bar9 .navbar-brand {
+    display: contents;
+    font-size: 1.7rem;
+    white-space: nowrap;
+  }
+
+  /* logo: top-left, spans title row + buttons row */
+  .top-bar9 .navbar-brand img {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 92px;
+    height: 92px;
+    margin: 0;
+  }
+
+  /* buttons: second row, under the title */
+  .top-bar9 #mainMenu {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex !important;
+    justify-content: flex-start !important;
+  }
 
   .top-bar9 #mainMenu > .d-flex {
+    flex-direction: row;
     flex-wrap: nowrap;
     gap: 12px !important;
     margin-top: 0 !important;
   }
+
   .top-bar9 #mainMenu > .d-flex > .nav-btn,
   .top-bar9 #mainMenu > .d-flex > .dropdown {
     width: 165px;
     flex: 0 0 165px;
   }
+
   .top-bar9 #mainMenu .nav-btn {
-    font-size: 0.95rem;
+    font-size: 1rem;
     padding: 10px 8px;
   }
+
   .top-bar9 #mainMenu .dropdown-menu {
     width: 100%;
     min-width: 0;
+  }
+
+  /* clock: right side, full height */
+  .top-bar9 .clock-box {
+    grid-column: 3;
+    grid-row: 1 / span 2;
   }
 }
 
