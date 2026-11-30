@@ -191,6 +191,7 @@ html {
 .alert { border: none; border-radius: 16px; font-weight: 500; margin-top: 2rem; padding: 1.25rem 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
 .alert-success { background: var(--bg-green); color: var(--success-green); border-left: 4px solid var(--primary-green); }
 .alert-danger { background: #fef2f2; color: #991b1b; border-left: 4px solid #ef4444; }
+.alert-info { background: #eff6ff; color: #1e40af; border-left: 4px solid #3b82f6; }
 
 /* ---------- Spinner ---------- */
 .spinner-border-sm { width: 1.2rem; height: 1.2rem; margin-right: 0.5rem; border-width: 2px; }
@@ -205,7 +206,7 @@ html {
 
 .d-none{ display:none; }
 
-/* ---------- NEW: links under login button ---------- */
+/* ---------- links under login button ---------- */
 .link-btn { background: none; border: none; color: var(--primary-green-dark); font-weight: 600; text-decoration: underline; cursor: pointer; padding: 0.25rem 0.5rem; }
 .link-btn:hover { color: var(--success-green); }
 
@@ -263,7 +264,7 @@ html {
           </button>
         </div>
 
-        <!-- NEW: create / forgot password -->
+        <!-- create / forgot password -->
         <div class="text-center mt-3">
           <button type="button" class="link-btn" id="createPwLink">Create password</button>
           <span class="text-muted">|</span>
@@ -274,7 +275,7 @@ html {
       </form>
     </div>
 
-    <!-- NEW: CREATE / FORGOT PASSWORD -->
+    <!-- CREATE / FORGOT PASSWORD -->
     <div id="resetSection" class="d-none">
       <div class="header-section">
         <div class="icon-badge"><i class="bi bi-key"></i></div>
@@ -344,8 +345,6 @@ html {
   </div>
 </div>
 
-<div id="spinner" class="spinner-overlay d-none"><div class="loader"></div></div>
-
 <script>
 /* ================================================================
    PASTE YOUR APPS SCRIPT WEB APP URL HERE (Deploy > Web app > /exec)
@@ -366,13 +365,24 @@ async function api(payload) {
   }
 }
 
+// Wake the Apps Script server up as soon as the page opens
+// (removes most of the "cold start" delay of the first check)
+try { fetch(API_URL, { mode: "no-cors" }).catch(function () {}); } catch (e) {}
+
 let lookupData = null;
+let checkId = 0;      // used to ignore outdated server answers
+let lastKey = "";     // last code|password that was already sent (avoids double requests)
+
 const loginForm = document.getElementById("loginForm");
 const codeBox = document.getElementById("code");
 const passBox = document.getElementById("password");
 const gradeBox = document.getElementById("grade");
 const subjectBox = document.getElementById("subject");
 const messageDiv = document.getElementById("messageDiv");
+const loginBtn = document.getElementById("loginBtn");
+const loginText = document.getElementById("loginText");
+const loginSpinner = document.getElementById("loginSpinner");
+const loginIcon = document.getElementById("loginIcon");
 
 const loginSection = document.getElementById("loginSection");
 const teacherDashboard = document.getElementById("teacherDashboard");
@@ -386,6 +396,8 @@ function norm(v) { return v.trim().toLowerCase(); }
 /* ---------- Grade & Subject appear only after correct code + password ---------- */
 function resetSelectors() {
   lookupData = null;
+  lastKey = "";
+  checkId++;               // cancels any check still waiting for the server
   gradeBox.innerHTML = "<option value=''>Select Grade</option>";
   gradeBox.disabled = true;
   subjectBox.innerHTML = "";
@@ -396,25 +408,48 @@ function resetSelectors() {
 // typing again -> lock grade/subject until re-verified
 codeBox.addEventListener("input", resetSelectors);
 passBox.addEventListener("input", resetSelectors);
-// when the field is finished (blur / Enter) -> verify on server
+
+// Check immediately when the field is finished (blur) ...
 codeBox.addEventListener("change", checkCredentials);
 passBox.addEventListener("change", checkCredentials);
+// ... or the moment Enter is pressed
+[codeBox, passBox].forEach(function (el) {
+  el.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      checkCredentials();
+    }
+  });
+});
 gradeBox.addEventListener("change", updateSubject);
 
 async function checkCredentials() {
-  resetSelectors();
-  if (!codeBox.value.trim() || !passBox.value) return;
+  const code = codeBox.value.trim();
+  const pass = passBox.value;
+  if (!code || !pass) return;
 
-  document.getElementById("spinner").classList.remove("d-none");
+  // same code+password already sent -> do not send again
+  const key = code + "|" + pass;
+  if (key === lastKey) return;
+
+  resetSelectors();
+  lastKey = key;
+  const myId = checkId;
+
+  // instant feedback: message appears right away, before the server answers
+  showMessage('<span class="spinner-border spinner-border-sm"></span> Checking code and password...', "info");
+
   const r = await api({ action: "lookup", code: codeBox.value, password: passBox.value });
-  document.getElementById("spinner").classList.add("d-none");
+
+  // user typed something new while waiting -> ignore this old answer
+  if (myId !== checkId) return;
 
   if (!r.success) {
-    showMessage(r.msg, "danger");
+    showMessage('<i class="bi bi-x-circle-fill me-2"></i>' + escapeHtml(r.msg), "danger");
     return;
   }
 
-  messageDiv.innerHTML = "";
+  showMessage('<i class="bi bi-check-circle-fill me-2"></i>Correct! Welcome, ' + escapeHtml(r.name) + '. Please select your grade.', "success");
   lookupData = r;
 
   r.grades.forEach(g => {
@@ -460,24 +495,43 @@ loginForm.addEventListener("submit", async e => {
   if (!loginForm.checkValidity()) return;
   if (!lookupData || !gradeBox.value) return;
 
-  startLoading();
+  const grade = gradeBox.value;
 
+  // FAST PATH: the server already verified code + password and sent the link,
+  // so open the dashboard immediately and record the login in the background.
+  if (lookupData.links && lookupData.links[grade] !== undefined) {
+    const info = {
+      success: true,
+      name: lookupData.name,
+      grade: grade,
+      subject: lookupData.subjects[grade],
+      link: lookupData.links[grade],
+      hideSubject: !!lookupData.hideSubject
+    };
+    sessionStorage.setItem("teacherInfo", JSON.stringify(info));
+    showDashboard(info);
+
+    // background request (writes the log); the teacher does not wait for it
+    api({ action: "login", code: codeBox.value, password: passBox.value, grade: grade });
+    return;
+  }
+
+  // FALLBACK (old server without links): normal login request
+  startLoading();
   const r = await api({
     action: "login",
     code: codeBox.value,
     password: passBox.value,
-    grade: gradeBox.value
+    grade: grade
   });
-
   stopLoading();
+
   if (!r.success) {
-    showMessage(r.msg, "danger");
+    showMessage(escapeHtml(r.msg), "danger");
     return;
   }
 
-  // Store in sessionStorage
   sessionStorage.setItem("teacherInfo", JSON.stringify(r));
-
   showDashboard(r);
 });
 
@@ -504,6 +558,7 @@ function showDashboard(info) {
       teacherDashboard.classList.add("d-none");
       loginForm.reset();
       resetSelectors();
+      messageDiv.innerHTML = "";
     } else {
       window.open(teacherFileLink, "_blank");
     }
@@ -553,12 +608,13 @@ sendOtpBtn.onclick = async () => {
     return;
   }
   sendOtpBtn.disabled = true;
+  resetMsg('<span class="spinner-border spinner-border-sm"></span> Sending code...', "info");
   const r = await api({ action: "requestOtp", code: rCode.value, email: rEmail.value, mode: resetMode });
   sendOtpBtn.disabled = false;
 
-  if (!r.success) { resetMsg(r.msg, "danger"); return; }
+  if (!r.success) { resetMsg(escapeHtml(r.msg), "danger"); return; }
 
-  resetMsg(r.msg, "success");
+  resetMsg(escapeHtml(r.msg), "success");
   rCode.disabled = true;
   rEmail.disabled = true;
   resetStep2.classList.remove("d-none");
@@ -589,7 +645,7 @@ savePwBtn.onclick = async () => {
   });
   savePwBtn.disabled = false;
 
-  if (!r.success) { resetMsg(r.msg, "danger"); return; }
+  if (!r.success) { resetMsg(escapeHtml(r.msg), "danger"); return; }
 
   // back to login with message
   resetSection.classList.add("d-none");
@@ -597,7 +653,7 @@ savePwBtn.onclick = async () => {
   codeBox.value = rCode.value;
   passBox.value = "";
   resetSelectors();
-  showMessage(r.msg, "success");
+  showMessage(escapeHtml(r.msg), "success");
 };
 
 // Spinner & messages
@@ -615,8 +671,14 @@ function stopLoading() {
   loginIcon.classList.remove("d-none");
 }
 
+function escapeHtml(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
 function showMessage(m, t) {
-  messageDiv.innerHTML = `<div class="alert alert-${t}">${m}</div>`;
+  messageDiv.innerHTML = `<div class="alert alert-${t}" style="margin-top:0">${m}</div>`;
 }
 </script>
 
